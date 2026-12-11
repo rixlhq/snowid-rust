@@ -1,18 +1,19 @@
 //! ID generation logic
 //!
-//! Core `generate()` implementation with fast and slow paths
+//! The generator state is a linear position (see `state`): the position after a
+//! millisecond's last sequence is the next millisecond's sequence 0. Logical
+//! generation therefore reserves IDs with a single `fetch_add`, which never fails
+//! or retries under contention. Only catching up with wall-clock time, and the
+//! wall-clock-only `try_*` methods (which must never run ahead), compare-and-swap.
+//!
+//! All atomics use `Relaxed` ordering: the state is the only shared data, and
+//! uniqueness and monotonicity follow from the single modification order of that
+//! one atomic, which read-modify-write operations always observe at its latest value.
 
-use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::Relaxed;
 
 use super::SnowID;
 use super::state::State;
-
-#[derive(Clone, Copy)]
-struct LogicalBatchStart {
-    base_ts: u64,
-    start: usize,
-    capacity: usize,
-}
 
 /// Error returned by non-blocking generation APIs when the current millisecond is exhausted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,13 +30,12 @@ impl SnowID {
     /// ahead of wall-clock time under sustained overload.
     #[inline]
     pub fn generate(&self) -> u64 {
-        loop {
-            let now = self.now_ms();
-            let current = State::from_raw(self.state.load(Ordering::Acquire));
-            if let Some(id) = self.try_generate_logical_once(now, current) {
-                return id;
-            }
-        }
+        let floor = self.floor(self.now_ms());
+        let next = self.state.fetch_add(1, Relaxed) + 1;
+        // Behind wall-clock time: the position just taken is in a past millisecond.
+        // It is simply skipped (nobody else can get it) and the generator catches up.
+        let position = if next >= floor { next } else { self.catch_up(floor, 1) };
+        self.id_at(position)
     }
 
     /// Try to generate a new `SnowID` without waiting for the next millisecond.
@@ -49,18 +49,16 @@ impl SnowID {
     /// is exhausted.
     #[inline]
     pub fn try_generate(&self) -> Result<u64, TryGenerateError> {
+        let mut current = self.state.load(Relaxed);
         loop {
             let now = self.now_ms();
-            let current = State::from_raw(self.state.load(Ordering::Acquire));
-            if now >= current.timestamp()
-                && let Some(id) = self.try_generate_once(now, current)
-            {
-                return Ok(id);
+            let next = (current + 1).max(self.floor(now));
+            if self.position(next).timestamp() > now {
+                return Err(TryGenerateError { timestamp: self.position(current).timestamp() });
             }
-
-            let timestamp = current.timestamp();
-            if now < timestamp || (now == timestamp && current.sequence() >= self.max_seq) {
-                return Err(TryGenerateError { timestamp });
+            match self.state.compare_exchange_weak(current, next, Relaxed, Relaxed) {
+                Ok(_) => return Ok(self.id_at(next)),
+                Err(actual) => current = actual,
             }
         }
     }
@@ -72,22 +70,26 @@ impl SnowID {
     /// returned.
     #[inline]
     pub fn try_generate_batch(&self, out: &mut [u64]) -> usize {
-        if out.is_empty() {
+        let Some(wanted) = Self::count(out) else {
             return 0;
-        }
-
+        };
+        let mut current = self.state.load(Relaxed);
         loop {
             let now = self.now_ms();
-            let current = State::from_raw(self.state.load(Ordering::Acquire));
-            if now >= current.timestamp()
-                && let Some(written) = self.try_reserve_batch(now, current, out)
-            {
-                return written;
-            }
-
-            let timestamp = current.timestamp();
-            if now < timestamp || (now == timestamp && current.sequence() >= self.max_seq) {
+            let first = (current + 1).max(self.floor(now));
+            let last_of_now = self.floor(now + 1) - 1;
+            if first > last_of_now {
                 return 0;
+            }
+            let last = last_of_now.min(first + wanted - 1);
+            match self.state.compare_exchange_weak(current, last, Relaxed, Relaxed) {
+                Ok(_) => {
+                    // At most one millisecond of sequences, which always fits in `usize`.
+                    let written = usize::try_from(last - first + 1).unwrap_or(out.len());
+                    self.fill(&mut out[..written], first);
+                    return written;
+                },
+                Err(actual) => current = actual,
             }
         }
     }
@@ -98,121 +100,63 @@ impl SnowID {
     /// buffer. The timestamp component can run ahead of wall-clock time under sustained overload.
     #[inline]
     pub fn generate_batch(&self, out: &mut [u64]) {
-        if out.is_empty() {
+        let Some(count) = Self::count(out) else {
             return;
-        }
+        };
+        let floor = self.floor(self.now_ms());
+        // Check before reserving so a batch never takes (and discards) positions
+        // behind wall-clock time. The state never decreases, so a position at or
+        // past `floor` stays valid for the `fetch_add` that follows.
+        let first = if self.state.load(Relaxed) + 1 >= floor {
+            self.state.fetch_add(count, Relaxed) + 1
+        } else {
+            self.catch_up(floor, count)
+        };
+        self.fill(out, first);
+    }
 
+    /// Reserves `count` positions for a generator that is behind wall-clock time,
+    /// starting at `floor` (the current millisecond's sequence 0). Returns the first.
+    fn catch_up(&self, floor: u64, count: u64) -> u64 {
+        let mut current = self.state.load(Relaxed);
         loop {
-            let now = self.now_ms();
-            let current = State::from_raw(self.state.load(Ordering::Acquire));
-            if self.try_reserve_logical_batch(now, current, out) {
-                return;
+            let first = (current + 1).max(floor);
+            match self.state.compare_exchange_weak(current, first + count - 1, Relaxed, Relaxed) {
+                Ok(_) => return first,
+                // Another thread caught up: plain reservation is valid again.
+                Err(actual) if actual + 1 >= floor => return self.state.fetch_add(count, Relaxed) + 1,
+                Err(actual) => current = actual,
             }
         }
     }
 
-    /// Attempt a single generation: claim new ms or increment sequence.
     #[inline]
-    fn try_generate_once(&self, now: u64, current: State) -> Option<u64> {
-        let ts = current.timestamp();
-        if now > ts {
-            let new_state = State::new(now, 0);
-            if self.cas_state(current, new_state) {
-                return Some(self.assemble_id(now, 0));
-            }
-        } else {
-            let seq = current.sequence();
-            if seq < self.max_seq && self.cas_state(current, State::from_raw(current.raw() + 1)) {
-                return Some(self.assemble_id(ts, seq + 1));
-            }
-        }
-        None
-    }
-
-    #[inline]
-    fn try_generate_logical_once(&self, now: u64, current: State) -> Option<u64> {
-        let ts = current.timestamp();
-        let seq = current.sequence();
-        let (new_ts, new_seq) = if now > ts {
-            (now, 0)
-        } else if seq < self.max_seq {
-            (ts, seq + 1)
-        } else {
-            (ts + 1, 0)
-        };
-
-        self.cas_state(current, State::new(new_ts, new_seq)).then(|| self.assemble_id(new_ts, new_seq))
-    }
-
-    #[inline]
-    fn try_reserve_batch(&self, now: u64, current: State, out: &mut [u64]) -> Option<usize> {
-        let ts = current.timestamp();
-        let start_seq = if now > ts {
-            0
-        } else {
-            let seq = current.sequence();
-            if seq >= self.max_seq {
-                return None;
-            }
-            seq + 1
-        };
-
-        let remaining = self.max_seq - start_seq;
-        let requested = u16::try_from(out.len().saturating_sub(1)).unwrap_or(u16::MAX);
-        let last_offset = requested.min(remaining);
-        let written = usize::from(last_offset) + 1;
-        let last_seq = start_seq + last_offset;
-        let new_ts = if now > ts { now } else { ts };
-        let new_state = State::new(new_ts, last_seq);
-
-        if !self.cas_state(current, new_state) {
-            return None;
-        }
-
-        for (offset, id) in (0..=last_offset).zip(out.iter_mut()) {
-            *id = self.assemble_id(new_ts, start_seq + offset);
-        }
-        Some(written)
-    }
-
-    #[inline]
-    fn try_reserve_logical_batch(&self, now: u64, current: State, out: &mut [u64]) -> bool {
-        let ts = current.timestamp();
-        let base_ts = now.max(ts);
-        let capacity = usize::from(self.max_seq) + 1;
-        let start = if base_ts > ts {
-            0
-        } else {
-            let seq = current.sequence();
-            if seq < self.max_seq { usize::from(seq) + 1 } else { usize::from(self.max_seq) + 1 }
-        };
-        let final_index = start + out.len() - 1;
-        let final_ts = base_ts.saturating_add((final_index / capacity) as u64);
-        let final_seq = u16::try_from(final_index % capacity).unwrap_or(self.max_seq);
-
-        if !self.cas_state(current, State::new(final_ts, final_seq)) {
-            return false;
-        }
-
-        self.fill_logical_batch(out, LogicalBatchStart { base_ts, start, capacity });
-        true
-    }
-
-    #[inline]
-    fn fill_logical_batch(&self, out: &mut [u64], batch: LogicalBatchStart) {
-        for (offset, id) in out.iter_mut().enumerate() {
-            let index = batch.start + offset;
-            let timestamp = batch.base_ts + (index / batch.capacity) as u64;
-            let sequence = u16::try_from(index % batch.capacity).unwrap_or(self.max_seq);
-            *id = self.assemble_id(timestamp, sequence);
+    fn fill(&self, out: &mut [u64], first: u64) {
+        for (position, id) in (first..).zip(out.iter_mut()) {
+            *id = self.id_at(position);
         }
     }
 
-    /// Atomic compare-and-swap on state
+    /// Number of IDs `out` asks for, or `None` when it is empty.
     #[inline]
-    pub(crate) fn cas_state(&self, expected: State, new: State) -> bool {
-        self.state
-            .compare_exchange_weak(expected.raw(), new.raw(), Ordering::AcqRel, Ordering::Acquire)
-            .is_ok()
+    fn count(out: &[u64]) -> Option<u64> {
+        u64::try_from(out.len()).ok().filter(|&count| count > 0)
+    }
+
+    /// First position of millisecond `timestamp`.
+    #[inline]
+    const fn floor(&self, timestamp: u64) -> u64 {
+        timestamp << self.seq_bits
+    }
+
+    #[inline]
+    const fn position(&self, raw: u64) -> State {
+        State::from_raw(raw, self.seq_bits)
+    }
+
+    #[inline]
+    const fn id_at(&self, position: u64) -> u64 {
+        let position = self.position(position);
+        self.assemble_id(position.timestamp(), position.sequence())
     }
 }
