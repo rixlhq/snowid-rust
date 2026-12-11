@@ -1,28 +1,63 @@
 name: publish
 
 on:
+  # release-please creates the GitHub release and tag with GITHUB_TOKEN, and
+  # events caused by GITHUB_TOKEN never start workflows, so `release: published`
+  # does not fire for its releases. `workflow_run` is exempt from that rule:
+  # run after release-please and publish when the commit it ran on is tagged
+  # as this version's release.
+  workflow_run:
+    workflows: [ "release-please" ]
+    types: [ completed ]
+    branches: [ main ]
+  # Releases published by a person (not GITHUB_TOKEN) still trigger directly.
   release:
-    types: [published]
+    types: [ published ]
   workflow_dispatch: {}
 
 jobs:
   publish:
     name: Publish to crates.io
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # `workflow_run` runs on the default branch; check out the commit
+          # release-please ran on instead.
+          ref: ${{ github.event.workflow_run.head_sha || github.ref }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Check for an unpublished release
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "snowid") | .version')
+          head=$(git rev-parse HEAD)
+          if [ "$EVENT" = "workflow_run" ] && ! git ls-remote --tags origin "v$version" "v$version^{}" | grep -q "^$head"; then
+            echo "$head is not tagged v$version: not a release commit, nothing to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          elif curl -fsS -o /dev/null -A "snowid-publish-workflow (github.com/${GITHUB_REPOSITORY})" "https://crates.io/api/v1/crates/snowid/$version"; then
+            echo "snowid $version is already on crates.io, nothing to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing snowid $version"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Authenticate with crates.io
+        if: steps.check.outputs.publish == 'true'
         uses: rust-lang/crates-io-auth-action@v1
         id: auth
 
       - name: Publish to crates.io
+        if: steps.check.outputs.publish == 'true'
         run: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
