@@ -174,4 +174,46 @@ mod tests {
 
         assert_unique_and_monotonic(all_ids, num_threads * batch_len);
     }
+
+    /// Logical (`fetch_add`) and wall-clock-only (compare-and-swap) reservations
+    /// racing on one small-capacity generator must never hand out the same ID, and
+    /// each thread's IDs must keep increasing.
+    #[test]
+    fn test_mixed_apis_concurrent_unique_and_ordered() {
+        let config = SnowIDConfig::builder().node_bits(16).unwrap().build();
+        let generator = Arc::new(SnowID::with_config(3, config).unwrap());
+        let handles: Vec<_> = (0..8)
+            .map(|thread_index| {
+                let generator = Arc::clone(&generator);
+                thread::spawn(move || {
+                    let mut ids = Vec::new();
+                    let mut buf = [0u64; 7];
+                    for round in 0..2_000 {
+                        match (thread_index + round) % 4 {
+                            0 => ids.push(generator.generate()),
+                            1 => ids.extend(generator.try_generate()),
+                            2 => {
+                                generator.generate_batch(&mut buf);
+                                ids.extend_from_slice(&buf);
+                            },
+                            _ => {
+                                let written = generator.try_generate_batch(&mut buf);
+                                ids.extend_from_slice(&buf[..written]);
+                            },
+                        }
+                    }
+                    ids
+                })
+            })
+            .collect();
+
+        let mut all_ids = Vec::new();
+        for handle in handles {
+            let ids = handle.join().unwrap();
+            assert!(ids.windows(2).all(|pair| pair[0] < pair[1]), "per-thread IDs must increase");
+            all_ids.extend(ids);
+        }
+        let count = all_ids.len();
+        assert_unique_and_monotonic(all_ids, count);
+    }
 }

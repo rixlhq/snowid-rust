@@ -27,7 +27,7 @@ pub struct SnowID {
     // === Hot path fields ===
     pub(crate) state: AtomicU64,
     node_prefix: u64,
-    pub(crate) max_seq: u16,
+    seq_bits: u8,
     ts_shift: u8,
     ts_mask: u64,
     epoch: u64,
@@ -84,7 +84,7 @@ impl SnowID {
         Self {
             state: AtomicU64::new(0),
             node_prefix: Self::compute_node_prefix(node_id, &config),
-            max_seq: config.max_sequence_id(),
+            seq_bits: config.sequence_bits(),
             ts_shift: config.timestamp_shift(),
             ts_mask: config.timestamp_mask(),
             epoch: config.epoch(),
