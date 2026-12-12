@@ -35,7 +35,7 @@
 
 ```toml
 [dependencies]
-snowid = "3.0.0"
+snowid = "3.1.0"
 ```
 
 ```rust
