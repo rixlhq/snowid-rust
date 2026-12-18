@@ -1,5 +1,5 @@
 [tools]
-jactionlint = "2.7.1"
+arbitre = "3.0.0"
 rust = { version = "1.100.1", components = ["clippy", "rustfmt"] }
 mold = { version = "2.42.1", os = ["linux"] }
 "cargo:sloc-guard" = "0.7"
