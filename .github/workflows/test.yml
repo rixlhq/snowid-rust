@@ -22,7 +22,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install tools with mise
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          auto_update: true
 
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
