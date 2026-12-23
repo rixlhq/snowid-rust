@@ -2,7 +2,7 @@
   <a href="https://github.com/rixlhq/snowid-rust">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-icon-dark.svg">
-      <img alt="SnowID 徽标" src="assets/snowid-icon-light.svg" height="88">
+      <img alt="SnowID 徽标" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>Rust 版 SnowID</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-rust/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <b>简体中文</b> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -48,7 +48,7 @@ let id = generator.generate();
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-layout-dark.svg">
-  <img alt="u64 类型的 151819733950271234 拆分为 42 位时间戳、10 位节点 ID 和 12 位序列号。同一个 ID 用 Base62 表示为 BDKpYLONVK。" src="assets/snowid-layout-light.svg" width="720">
+  <img alt="u64 类型的 151819733950271234 拆分为 42 位时间戳、10 位节点 ID 和 12 位序列号。同一个 ID 用 Base62 表示为 BDKpYLONVK。" src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 时间戳排在前面，因此 ID 会按创建时间排序。你可以从 ID 中解析出各个部分：
@@ -177,4 +177,4 @@ SnowID 由 [Rixl](https://rixl.com) 开发，Rixl 是面向视频、图片和信
 
 基于 [MIT 许可证](https://github.com/rixlhq/snowid-rust/blob/main/LICENSE)发布。
 
-本文档是翻译版本，最新内容请以[英文 README](README.md) 为准。
+本文档是翻译版本，最新内容请以[英文 README](../../README.md) 为准。

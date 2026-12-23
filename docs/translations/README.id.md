@@ -2,7 +2,7 @@
   <a href="https://github.com/rixlhq/snowid-rust">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-icon-dark.svg">
-      <img alt="Logo SnowID" src="assets/snowid-icon-light.svg" height="88">
+      <img alt="Logo SnowID" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID untuk Rust</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-rust/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -48,7 +48,7 @@ Angka `1` adalah ID node. Beri nomor tersendiri untuk setiap generator yang berj
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-layout-dark.svg">
-  <img alt="Nilai u64 151819733950271234 terbagi menjadi timestamp 42-bit, ID node 10-bit, dan sequence 12-bit. Dalam Base62, ID yang sama adalah BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <img alt="Nilai u64 151819733950271234 terbagi menjadi timestamp 42-bit, ID node 10-bit, dan sequence 12-bit. Dalam Base62, ID yang sama adalah BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 Timestamp berada di depan, sehingga ID terurut berdasarkan waktu pembuatannya. Anda dapat membaca kembali setiap bagiannya:
@@ -177,4 +177,4 @@ Selengkapnya: [dokumentasi API](https://docs.rs/snowid), [contoh](https://github
 
 Dirilis dengan [Lisensi MIT](https://github.com/rixlhq/snowid-rust/blob/main/LICENSE).
 
-Dokumen ini adalah terjemahan; versi yang paling mutakhir adalah [README bahasa Inggris](README.md).
+Dokumen ini adalah terjemahan; versi yang paling mutakhir adalah [README bahasa Inggris](../../README.md).

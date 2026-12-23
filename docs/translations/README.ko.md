@@ -2,7 +2,7 @@
   <a href="https://github.com/rixlhq/snowid-rust">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-icon-dark.svg">
-      <img alt="SnowID 로고" src="assets/snowid-icon-light.svg" height="88">
+      <img alt="SnowID 로고" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>Rust용 SnowID</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-rust/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -48,7 +48,7 @@ let id = generator.generate();
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-layout-dark.svg">
-  <img alt="u64 151819733950271234가 42비트 타임스탬프, 10비트 노드 ID, 12비트 시퀀스로 나뉩니다. Base62로 표현하면 같은 ID는 BDKpYLONVK입니다." src="assets/snowid-layout-light.svg" width="720">
+  <img alt="u64 151819733950271234가 42비트 타임스탬프, 10비트 노드 ID, 12비트 시퀀스로 나뉩니다. Base62로 표현하면 같은 ID는 BDKpYLONVK입니다." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 타임스탬프가 맨 앞에 오므로 ID는 생성 시간순으로 정렬됩니다. 각 부분을 다시 추출할 수 있습니다.
@@ -177,4 +177,4 @@ SnowID는 [Rixl](https://rixl.com)에서 만들었습니다. Rixl은 영상, 이
 
 [MIT 라이선스](https://github.com/rixlhq/snowid-rust/blob/main/LICENSE)에 따라 배포됩니다.
 
-이 문서는 번역본이며, 가장 최신 버전은 [English README](README.md)입니다.
+이 문서는 번역본이며, 가장 최신 버전은 [English README](../../README.md)입니다.
