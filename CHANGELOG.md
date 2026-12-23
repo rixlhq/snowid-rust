@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.1.1](https://github.com/rixlhq/snowid-rust/compare/v3.1.0...v3.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **docs:** rework README and fix examples for Rust 2024 ([893af15](https://github.com/rixlhq/snowid-rust/commit/893af15cdaf4edc4d25ef0c6a320382f352f472a))
+* **readme:** add Brazilian Portuguese translation ([cbae1bf](https://github.com/rixlhq/snowid-rust/commit/cbae1bfcee51714451baf970ac697f36d0f1785a))
+* **readme:** add French translation ([fa8211e](https://github.com/rixlhq/snowid-rust/commit/fa8211ec34ceeaf430cd58506191434555515dc3))
+* **readme:** add German translation ([3231c7a](https://github.com/rixlhq/snowid-rust/commit/3231c7a030cd2618205ce315bbecd43079ddafb6))
+* **readme:** add Indonesian translation ([a083f04](https://github.com/rixlhq/snowid-rust/commit/a083f044b6bc9f12b49f5571df8eed71e67097b5))
+* **readme:** add Japanese translation ([d37eba1](https://github.com/rixlhq/snowid-rust/commit/d37eba1129e3985d35a78dd94c4ce8e107cf058a))
+* **readme:** add Korean translation ([76dde3a](https://github.com/rixlhq/snowid-rust/commit/76dde3aa994b32f5cd30dcc741a229140cb278f6))
+* **readme:** add Russian translation ([16fc65a](https://github.com/rixlhq/snowid-rust/commit/16fc65a98aa96d56a9b22ed946d059b0b8165058))
+* **readme:** add Simplified Chinese translation ([2ccde2e](https://github.com/rixlhq/snowid-rust/commit/2ccde2ed3d06d275186f5dda1509634f1ce797a4))
+* **readme:** add Spanish translation ([d2b695a](https://github.com/rixlhq/snowid-rust/commit/d2b695ab3b31eec14a7d7d0a7302698916fb2244))
+* **readme:** add Turkish translation ([eb6862e](https://github.com/rixlhq/snowid-rust/commit/eb6862e3438cff0fb9cffbc53b4e38b6857ad92f))
+* **readme:** move translations to docs/translations ([7624876](https://github.com/rixlhq/snowid-rust/commit/76248768058b521bdb4606d19d1730b43ebd491a))
+
 ## [3.1.0](https://github.com/rixlhq/snowid-rust/compare/v3.0.3...v3.1.0) (2026-12-11)
 
 
