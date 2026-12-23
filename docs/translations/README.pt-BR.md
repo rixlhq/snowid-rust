@@ -2,7 +2,7 @@
   <a href="https://github.com/rixlhq/snowid-rust">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-icon-dark.svg">
-      <img alt="Logo do SnowID" src="assets/snowid-icon-light.svg" height="88">
+      <img alt="Logo do SnowID" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID para Rust</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-rust/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <b>Português</b> ·
   <a href="README.es.md">Español</a> ·
@@ -48,7 +48,7 @@ O `1` é o ID do nó. Dê a cada gerador que roda ao mesmo tempo seu próprio n�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-layout-dark.svg">
-  <img alt="O u64 151819733950271234 se divide em um timestamp de 42 bits, um ID de nó de 10 bits e uma sequência de 12 bits. Em Base62, o mesmo ID é BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <img alt="O u64 151819733950271234 se divide em um timestamp de 42 bits, um ID de nó de 10 bits e uma sequência de 12 bits. Em Base62, o mesmo ID é BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 O timestamp vem primeiro, então os IDs ficam ordenados pelo momento da criação. Você pode extrair cada uma das partes:
@@ -177,4 +177,4 @@ Mais: [documentação da API](https://docs.rs/snowid), [exemplos](https://github
 
 Publicado sob a [Licença MIT](https://github.com/rixlhq/snowid-rust/blob/main/LICENSE).
 
-Esta é uma tradução; o [README em inglês](README.md) é a versão mais atualizada.
+Esta é uma tradução; o [README em inglês](../../README.md) é a versão mais atualizada.

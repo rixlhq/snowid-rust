@@ -2,7 +2,7 @@
   <a href="https://github.com/rixlhq/snowid-rust">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-icon-dark.svg">
-      <img alt="SnowID-Logo" src="assets/snowid-icon-light.svg" height="88">
+      <img alt="SnowID-Logo" src="../../assets/snowid-icon-light.svg" height="88">
     </picture>
   </a>
   <h1>SnowID für Rust</h1>
@@ -14,7 +14,7 @@
 <a href="https://github.com/rixlhq/snowid-rust/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-336791?style=for-the-badge&labelColor=000000" height="28"></a>
 
 <p>
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.pt-BR.md">Português</a> ·
   <a href="README.es.md">Español</a> ·
@@ -48,7 +48,7 @@ Die `1` ist die Knoten-ID. Gib jedem Generator, der gleichzeitig läuft, eine ei
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/rixlhq/snowid-rust/main/assets/snowid-layout-dark.svg">
-  <img alt="Der u64 151819733950271234 besteht aus einem 42-Bit-Zeitstempel, einer 10-Bit-Knoten-ID und einer 12-Bit-Sequenz. In Base62 ist dieselbe ID BDKpYLONVK." src="assets/snowid-layout-light.svg" width="720">
+  <img alt="Der u64 151819733950271234 besteht aus einem 42-Bit-Zeitstempel, einer 10-Bit-Knoten-ID und einer 12-Bit-Sequenz. In Base62 ist dieselbe ID BDKpYLONVK." src="../../assets/snowid-layout-light.svg" width="720">
 </picture>
 
 Der Zeitstempel steht vorne, sodass sich IDs nach Erstellungszeitpunkt sortieren. Du kannst jeden Teil wieder auslesen:
@@ -177,4 +177,4 @@ Mehr: [API-Dokumentation](https://docs.rs/snowid), [Beispiele](https://github.co
 
 Veröffentlicht unter der [MIT-Lizenz](https://github.com/rixlhq/snowid-rust/blob/main/LICENSE).
 
-Dies ist eine Übersetzung; die [englische README](README.md) ist die aktuellste Version.
+Dies ist eine Übersetzung; die [englische README](../../README.md) ist die aktuellste Version.
