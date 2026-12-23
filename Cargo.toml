@@ -15,8 +15,8 @@ keywords = ["snowflake", "id", "uuid", "tsid", "twitter"]
 categories = ["algorithms", "data-structures"]
 
 documentation = "https://docs.rs/snowid"
-homepage = "https://github.com/qeeqez/snowid-rust"
-repository = "https://github.com/qeeqez/snowid-rust"
+homepage = "https://rixl.com"
+repository = "https://github.com/rixlhq/snowid-rust"
 
 
 [lints.rust]

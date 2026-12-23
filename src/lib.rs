@@ -1,13 +1,21 @@
-//! # `SnowID`
+//! A lock-free Snowflake ID generator: time-sorted 64-bit IDs, unique across
+//! up to 1,024 nodes by default.
 //!
-//! A Rust implementation of a Snowflake-like ID generator with 42-bit timestamp.
+//! ```
+//! use snowid::SnowID;
 //!
-//! Generate 64-bit unique identifiers that are:
-//! - ⚡️ Fast (~325ns per ID)
-//! - 📈 Time-sorted
-//! - 🔄 Monotonic
-//! - 🔒 Thread-safe
-//! - 🌐 Distributed-ready
+//! let generator = SnowID::new(1).unwrap();
+//! let id = generator.generate();
+//!
+//! let (timestamp, node, sequence) = generator.extract.decompose(id);
+//! let unix_ms = timestamp + generator.config.epoch();
+//! ```
+//!
+//! Give every generator that runs at the same time its own node ID. Generators
+//! are thread-safe, so one can be shared through a `static` or an `Arc`.
+//!
+//! See the [README](https://github.com/rixlhq/snowid-rust#readme) for Base62,
+//! batches and configuration.
 
 #![forbid(unsafe_code)]
 
@@ -25,3 +33,8 @@ pub use config::SnowIDConfig;
 pub use error::SnowIDError;
 pub use extractor::SnowIDExtractor;
 pub use generator::{SnowID, TryGenerateError};
+
+/// Compiles the README examples as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;

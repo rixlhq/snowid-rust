@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 206" width="720" height="206" role="img" aria-labelledby="t d">
+  <title id="t">SnowID bit layout</title>
+  <desc id="d">The u64 151819733950271234 splits into a 42-bit timestamp (2025-02-22 22:37:25.248 UTC), a 10-bit node ID (0) and a 12-bit sequence (3842). The same ID in Base62 is BDKpYLONVK.</desc>
+  <text x="1" y="24" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="24" font-weight="600" fill="#1F2328">151819733950271234</text>
+  <text x="719" y="24" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="24" font-weight="600" fill="#1F2328" text-anchor="end">BDKpYLONVK</text>
+  <text x="1" y="48" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#59636E">u64</text>
+  <text x="719" y="48" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#59636E" text-anchor="end">the same ID in Base62</text>
+  <rect x="1" y="76" width="430" height="72" rx="8" fill="#336791"/>
+  <text x="17" y="107" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#FFFFFF">Timestamp</text>
+  <text x="17" y="130" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#FFFFFF">42 bits</text>
+  <text x="17" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#1F2328">2025-02-22 22:37:25.248 UTC</text>
+  <rect x="437" y="76" width="130" height="72" rx="8" fill="#D5E3EE"/>
+  <text x="453" y="107" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#1D3D57">Node</text>
+  <text x="453" y="130" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#1D3D57">10 bits</text>
+  <text x="453" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#1F2328">0</text>
+  <rect x="573" y="76" width="146" height="72" rx="8" fill="#E8EBEF"/>
+  <text x="589" y="107" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="17" font-weight="600" fill="#1F2328">Sequence</text>
+  <text x="589" y="130" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#1F2328">12 bits</text>
+  <text x="589" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="16" fill="#1F2328">3842</text>
+</svg>

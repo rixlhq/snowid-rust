@@ -38,5 +38,5 @@ description = "Enforce SLOC limit on staged files only (pre-commit)"
 run = "sloc-guard check --staged"
 
 [tasks.test]
-description = "Run tests with nextest"
-run = "cargo nextest run --locked --all-targets"
+description = "Run tests with nextest, then the documentation examples"
+run = ["cargo nextest run --locked --all-targets", "cargo test --locked --doc"]
