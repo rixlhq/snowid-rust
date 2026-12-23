@@ -11,6 +11,7 @@ description = "A Rust library for generating SnowID - a Snowflake-like timestamp
 
 license = "MIT"
 readme = "README.md"
+exclude = ["/README.*.md"]
 keywords = ["snowflake", "id", "uuid", "tsid", "twitter"]
 categories = ["algorithms", "data-structures"]
 
