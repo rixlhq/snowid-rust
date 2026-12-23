@@ -9,11 +9,13 @@ on:
       - main
 
 permissions:
+  actions: write # dispatch publish.yml
   contents: write
   pull-requests: write
 
 jobs:
   release-please:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5
@@ -21,3 +23,12 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
+
+      # `workflow_dispatch` is exempt from the rule that GITHUB_TOKEN events do
+      # not start workflows, and crates.io Trusted Publishing accepts it.
+      - name: Publish the release to crates.io
+        if: steps.release.outputs.release_created == 'true'
+        run: gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag_name }}
