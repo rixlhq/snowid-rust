@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.2](https://github.com/rixlhq/snowid-rust/compare/v3.1.1...v3.1.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **test:** make test_recent_epoch relative to current time ([77e1ee4](https://github.com/rixlhq/snowid-rust/commit/77e1ee47e2edb07b76a55c08913bef390ffc3f39))
+
 ## [3.1.1](https://github.com/rixlhq/snowid-rust/compare/v3.1.0...v3.1.1) (2026-12-23)
 
 
