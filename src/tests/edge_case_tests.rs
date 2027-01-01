@@ -2,7 +2,7 @@
 
 #[cfg(test)]
 mod tests {
-    use crate::tests::test_utils::{assert_ids_monotonic, assert_unique_ids};
+    use crate::tests::test_utils::{assert_ids_monotonic, assert_unique_ids, wall_clock_ms};
     use crate::*;
     use std::collections::HashSet;
     use std::sync::{Arc, Barrier};
@@ -138,15 +138,16 @@ mod tests {
     /// Test epoch near current time (minimal timestamp values)
     #[test]
     fn test_recent_epoch() {
-        let recent_epoch = 1_735_689_600_000u64; // 2025-01-01
+        let day_ms = 24 * 60 * 60 * 1000;
+        let recent_epoch = wall_clock_ms(0) - day_ms; // 1 day before now
         let cfg = SnowIDConfig::builder().epoch(recent_epoch).build();
         let g = SnowID::with_config(1, cfg).unwrap();
 
         let id = g.generate();
         let ts = g.extract.timestamp(id);
 
-        // Timestamp should be reasonable (within ~2 years of epoch)
-        assert!(ts < 2 * 365 * 24 * 60 * 60 * 1000, "Expected ts < 2 years, got {ts}");
+        // Timestamp should be small: roughly 1 day since epoch
+        assert!(ts < 2 * day_ms, "Expected ts < 2 days, got {ts}");
     }
 
     /// Test all supported `node_bits` configurations
